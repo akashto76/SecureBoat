@@ -1,0 +1,51 @@
+{% include 'owner/owner_header.html' %}
+<br><br>
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow-lg">
+                <div class="card-body">
+                    <h1 class="card-title text-center mb-4 opacity">Sent Notifications</h1>
+
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-striped">
+                            <thead class="thead-light">
+                                <tr>
+                                    <th>Date & Time</th>
+                                    <th>Driver</th>
+                                    <th>Notification</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for notification in notifications %}
+                                <tr>
+                                    <td>{{ notification.date|date:"Y-m-d H:i:s" }}</td>
+                                    <td>
+                                        {{ notification.driver.first_name }} {{ notification.driver.last_name }}<br>
+                                        Phone: {{ notification.driver.phone }}
+                                    </td>
+                                    <td>{{ notification.notification }}</td>
+                                    <td>
+                                        <a href="{% url 'delete_notification' notification.id %}" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure you want to delete this notification?')">Delete</a>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="4" class="text-center">No notifications sent yet</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="text-center mt-4">
+                        <a href="{% url 'send_notification' %}" class="btn btn-success btn-lg">Send New Notification</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% include 'public/footer.html' %}

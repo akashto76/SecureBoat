@@ -1,0 +1,49 @@
+{% include 'owner/owner_header.html' %}
+<br>
+<div class="container mt-5 mb-5">
+    <h2 class="text-center mb-4">Add New Insurance</h2>
+    
+    <div class="card shadow-lg">
+        <div class="card-body">
+            <form action="" method="post" enctype="multipart/form-data" class="register">
+                {% csrf_token %}
+                
+                <div class="mb-3">
+                    <label for="boat" class="form-label">Select Boat</label>
+                    <select name="boat" class="form-select" required>
+                        <option value="">Select Boat</option>
+                        {% for boat in boats %}
+                        <option value="{{ boat.id }}">{{ boat.boat_name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label for="insurance_number" class="form-label">Insurance Number</label>
+                    <input type="text" name="insurance_number" class="form-control" placeholder="Insurance Number" required />
+                </div>
+
+                <div class="mb-3">
+                    <label for="valid_from" class="form-label">Valid From</label>
+                    <input type="date" name="valid_from" class="form-control" required />
+                </div>
+
+                <div class="mb-3">
+                    <label for="valid_to" class="form-label">Valid To</label>
+                    <input type="date" name="valid_to" class="form-control" required />
+                </div>
+
+                <div class="mb-3">
+                    <label for="insurance_file" class="form-label">Insurance Document</label>
+                    <input type="file" name="insurance_file" class="form-control" accept=".pdf,.jpg,.jpeg,.png" required />
+                </div>
+
+                <div class="text-center">
+                    <input type="submit" value="Add Insurance" name="submit" class="btn btn-primary px-4">
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% include 'public/footer.html' %}

@@ -1,0 +1,49 @@
+{% include 'driver/driver_header.html' %}
+
+<br><br><br>
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-danger text-white">
+                    <h4 class="mb-0">Sent Emergency Notifications</h4>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th width="20%">Date & Time</th>
+                                    <th>Emergency Message</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for emergency in emergencies %}
+                                <tr>
+                                    <td>{{ emergency.date|date:"Y-m-d H:i:s" }}</td>
+                                    <td>{{ emergency.emergency_notification }}</td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="2" class="text-center">No emergency notifications sent yet.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="text-center mt-3">
+                <a href="{% url 'send_emergency' %}" class="btn btn-danger">
+                    Send New Emergency Notification
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<br><br><br>
+
+{% include 'public/footer.html' %}

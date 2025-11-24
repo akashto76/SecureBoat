@@ -1,0 +1,53 @@
+{% include 'driver/driver_header.html' %}
+
+<br><br><br>
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-lg border-0">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">🚤 Boat Insurance Details</h5>
+                </div>
+                <div class="card-body">
+                    {% if insurance %}
+                        <table class="table table-bordered table-hover">
+                            <tr>
+                                <th class="bg-light text-end" width="30%">Boat Name</th>
+                                <td>{{ insurance.boat.boat_name }}</td>
+                            </tr>
+                            <tr>
+                                <th class="bg-light text-end">Insurance Number</th>
+                                <td>{{ insurance.insurance_number }}</td>
+                            </tr>
+                            <tr>
+                                <th class="bg-light text-end">Valid From</th>
+                                <td>{{ insurance.valid_from }}</td>
+                            </tr>
+                            <tr>
+                                <th class="bg-light text-end">Valid To</th>
+                                <td>{{ insurance.valid_to }}</td>
+                            </tr>
+                            <tr>
+                                <th class="bg-light text-end">Insurance File</th>
+                                <td>
+                                    <a href="/static/media{{ insurance.file }}" class="btn btn-outline-primary btn-sm" target="_blank">
+                                        📄 Download File
+                                    </a>
+                                </td>
+                            </tr>
+                        </table>
+                    {% else %}
+                        <div class="alert alert-warning text-center mb-0">
+                            🚫 No insurance information found for your assigned boat.
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<br><br><br>
+
+{% include 'public/footer.html' %}

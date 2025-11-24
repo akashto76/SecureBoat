@@ -1,0 +1,49 @@
+{% include 'owner/owner_header.html' %}
+<br><br>
+<div class="container mt-5 mb-5">
+    <h2 class="text-center mb-4">Edit Trip</h2>
+    
+    <div class="card shadow-lg">
+        <div class="card-body">
+            <form action="" method="post" class="register">
+                {% csrf_token %}
+                
+                <div class="mb-3">
+                    <label for="boat" class="form-label">Select Boat</label>
+                    <select name="boat" class="form-select" required>
+                        <option value="">Select Boat</option>
+                        {% for boat in boats %}
+                            <option value="{{ boat.id }}" {% if boat.id == trip.boat.id %}selected{% endif %}>{{ boat.boat_name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label for="starting_point" class="form-label">Starting Point</label>
+                    <input type="text" name="starting_point" class="form-control" placeholder="Starting Point" value="{{ trip.starting_point }}" required />
+                </div>
+
+                <div class="mb-3">
+                    <label for="ending_point" class="form-label">Ending Point</label>
+                    <input type="text" name="ending_point" class="form-control" placeholder="Ending Point" value="{{ trip.ending_point }}" required />
+                </div>
+
+                <div class="mb-3">
+                    <label for="starting_time" class="form-label">Starting Time</label>
+                    <input type="datetime-local" name="starting_time" class="form-control" value="{{ trip.starting_time }}" required />
+                </div>
+
+                <div class="mb-3">
+                    <label for="ending_time" class="form-label">Ending Time</label>
+                    <input type="datetime-local" name="ending_time" class="form-control" value="{{ trip.ending_time }}" required />
+                </div>
+
+                <div class="text-center">
+                    <input type="submit" value="Update Trip" name="submit" class="btn btn-primary px-4">
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% include 'public/footer.html' %}

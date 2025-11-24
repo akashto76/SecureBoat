@@ -1,0 +1,81 @@
+{% include 'owner/owner_header.html' %}
+<br><br>
+<div class="container mt-5 mb-5">
+    <h2 class="text-center mb-4">Edit Driver</h2>
+    
+    <div class="card shadow-lg">
+        <div class="card-body">
+            <form action="" method="post" enctype="multipart/form-data" class="register">
+                {% csrf_token %}
+                
+                <div class="mb-3">
+                    <label for="f_name" class="form-label">First Name</label>
+                    <input type="text" name="f_name" class="form-control" placeholder="First Name" value="{{ driver.first_name }}" required />
+                </div>
+
+                <div class="mb-3">
+                    <label for="l_name" class="form-label">Last Name</label>
+                    <input type="text" name="l_name" class="form-control" placeholder="Last Name" value="{{ driver.last_name }}" required />
+                </div>
+
+                <div class="mb-3">
+                    <label for="email" class="form-label">Email</label>
+                    <input type="email" name="email" class="form-control" placeholder="Email" value="{{ driver.email }}" required />
+                </div>
+
+                <div class="mb-3">
+                    <label for="phone" class="form-label">Phone</label>
+                    <input type="number" name="phone" class="form-control" placeholder="Phone" value="{{ driver.phone }}" required />
+                </div>
+
+                <div class="mb-3">
+                    <label for="place" class="form-label">Place</label>
+                    <input type="text" name="place" class="form-control" placeholder="Place" value="{{ driver.place }}" required />
+                </div>
+
+                <div class="mb-3">
+                    <label for="pin" class="form-label">Pin</label>
+                    <input type="number" name="pin" class="form-control" placeholder="Pin" value="{{ driver.pin }}" required />
+                </div>
+
+                <div class="mb-3">
+                    <label for="post" class="form-label">Post</label>
+                    <input type="text" name="post" class="form-control" placeholder="Post" value="{{ driver.post }}" required />
+                </div>
+
+                <div class="mb-3">
+                    <label for="district" class="form-label">District</label>
+                    <input type="text" name="district" class="form-control" placeholder="District" value="{{ driver.district }}" required />
+                </div>
+
+                <div class="mb-3">
+                    <label for="state" class="form-label">State</label>
+                    <input type="text" name="state" class="form-control" placeholder="State" value="{{ driver.state }}" required />
+                </div>
+
+                <div class="mb-3">
+                    <label for="license_number" class="form-label">License Number</label>
+                    <input type="text" name="license_number" class="form-control" placeholder="License Number" value="{{ driver.license_number }}" required />
+                </div>
+
+                <div class="mb-3">
+                    <p><strong>Current Photo:</strong></p>
+                    <img src="/static/media{{ driver.photo }}" width="100" class="mb-3">
+                    <input type="file" name="photo" class="form-control" />
+                </div>
+
+                <div class="mb-3">
+                    <p><strong>Current License Proof:</strong></p>
+                    <img src="/static/media{{ driver.license_proof }}" width="100" class="mb-3">
+                    <input type="file" name="license_proof" class="form-control" />
+                </div>
+
+                <div class="text-center">
+                    <input type="submit" value="Update Driver" name="submit" class="btn btn-primary px-4">
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% include 'public/footer.html' %}

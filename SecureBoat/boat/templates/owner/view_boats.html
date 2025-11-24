@@ -1,0 +1,51 @@
+{% include 'owner/owner_header.html' %}
+<br><br>
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow-lg">
+                <div class="card-body">
+                    <h1 class="card-title text-center mb-4 opacity">My Boats</h1>
+
+                    <div class="table-responsive">
+                        <table class="table table-bordered">
+                            <thead class="thead-light">
+                                <tr>
+                                    <th>Boat Name</th>
+                                    <th>License Number</th>
+                                    <th>Boat Capacity</th>
+                                    <th>Created Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for boat in boats %}
+                                <tr>
+                                    <td>{{ boat.boat_name }}</td>
+                                    <td>{{ boat.license_number }}</td>
+                                    <td>{{ boat.boat_capacity }}</td>
+                                    <td>{{ boat.created|date:"Y-m-d H:i:s" }}</td>
+                                    <td>
+                                        <a href="{% url 'edit_boat' boat.id %}" class="btn btn-primary btn-sm">Edit</a>
+                                        <a href="{% url 'delete_boat' boat.id %}" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure you want to delete this boat?')">Delete</a>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="5" class="text-center">No boats found</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="text-center mt-4">
+                        <a href="{% url 'add_boat' %}" class="btn btn-success btn-lg">Add New Boat</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% include 'public/footer.html' %}

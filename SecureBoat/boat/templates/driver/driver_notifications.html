@@ -1,0 +1,42 @@
+{% include 'driver/driver_header.html' %}
+
+<br><br><br>
+
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <h4 class="card-title border-bottom pb-2 mb-4">📬 My Notifications</h4>
+                    
+                    {% if notifications %}
+                        <div class="list-group">
+                            {% for notification in notifications %}
+                                <div class="list-group-item list-group-item-action mb-2 shadow-sm rounded">
+                                    <div class="d-flex justify-content-between">
+                                        <h6 class="mb-1 fw-bold text-primary">
+                                            {{ notification.date|date:"Y-m-d H:i:s" }}
+                                        </h6>
+                                        <h5 class="text-muted">
+                                            {{ notification.driver.owner.first_name }} {{ notification.driver.owner.last_name }}<br>
+                                            📞 {{ notification.driver.owner.phone }}
+                                        </h5>
+                                    </div>
+                                    <h4 class="mb-1 mt-2">{{ notification.notification }}</h4>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="alert alert-info text-center" role="alert">
+                            No notifications found.
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<br><br><br>
+
+{% include 'public/footer.html' %}

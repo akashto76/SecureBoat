@@ -1,0 +1,35 @@
+{% include 'driver/driver_header.html' %}
+
+<br><br><br>
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-danger text-white">
+                    <h4 class="mb-0">Send Emergency Notification</h4>
+                </div>
+                <div class="card-body">
+                    <form method="post" action="">
+                        {% csrf_token %}
+                        <div class="form-group">
+                            <label for="emergency_message"><strong>Emergency Message:</strong></label>
+                            <textarea name="emergency_message" id="emergency_message" class="form-control" rows="4" 
+                                    placeholder="Describe your emergency situation..." required></textarea>
+                        </div>
+                        <div class="text-center mt-4">
+                            <button type="submit" name="submit" class="btn btn-danger btn-lg">
+                                Send Emergency Notification
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<br><br><br>
+
+{% include 'public/footer.html' %}

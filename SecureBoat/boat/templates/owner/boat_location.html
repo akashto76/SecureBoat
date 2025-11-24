@@ -1,0 +1,37 @@
+{% include 'owner/owner_header.html' %}
+<br><br>
+<div class="container mt-5 mb-5">
+    <div class="card shadow-lg">
+        <div class="card-body">
+            <h3 class="card-title text-center mb-4">Boat Locations</h3>
+            <table class="table table-bordered table-striped">
+                <thead>
+                    <tr>
+                        <th>Boat Name</th>
+                        <th>License Number</th>
+                        <th>Driver Name</th>
+                        <th>Location Address</th>
+                        <th>Last Updated</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in boat_locations %}
+                    <tr>
+                        <td>{{ item.boat.boat_name }}</td>
+                        <td>{{ item.boat.license_number }}</td>
+                        <td>{{ item.location.driver.first_name }} {{ item.location.driver.last_name }}</td>
+                        <td>{{ item.location.location_address }}</td>
+                        <td>{{ item.location.time }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center">No boat locations available.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{% include 'public/footer.html' %}

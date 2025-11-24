@@ -1,0 +1,56 @@
+{% include 'owner/owner_header.html' %}
+<br><br>
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow-lg">
+                <div class="card-body">
+                    <h1 class="card-title text-center mb-4 opacity">Boat-Driver Assignments</h1>
+                    
+                    <div class="table-responsive">
+                        <table class="table table-bordered">
+                            <thead class="thead-light">
+                                <tr>
+                                    <th>Boat Name</th>
+                                    <th>Driver Name</th>
+                                    <th>Driver Contact</th>
+                                    <th>Driver License</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for assignment in assignments %}
+                                <tr>
+                                    <td>{{ assignment.boat.boat_name }}</td>
+                                    <td>{{ assignment.driver.first_name }} {{ assignment.driver.last_name }}</td>
+                                    <td>
+                                        Phone: {{ assignment.driver.phone }}<br>
+                                        Email: {{ assignment.driver.email }}
+                                    </td>
+                                    <td>
+                                        License #: {{ assignment.driver.license_number }}<br>
+                                        <a href="{{ assignment.driver.license_proof }}" target="_blank" class="btn btn-info btn-sm">View License</a>
+                                    </td>
+                                    <td>
+                                        <a href="{% url 'delete_assignment' assignment.id %}" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure you want to remove this driver from the boat?')">Remove Assignment</a>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="5" class="text-center">No assignments found</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="text-center mt-4">
+                        <a href="{% url 'assign_driver' %}" class="btn btn-success btn-lg">Add New Assignment</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% include 'public/footer.html' %}

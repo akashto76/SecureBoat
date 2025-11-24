@@ -1,0 +1,427 @@
+{% include 'user/user_header.html' %}
+
+<br><br><br>
+
+<center>
+    <h1 class="opacity">Boat Schedules</h1>
+
+    <!-- Search/Filter Form -->
+    <form method="get" class="search-form">
+        <input type="text" name="stop" placeholder="Search by stop" value="{{ request.GET.stop }}">
+        <input type="date" name="date" value="{{ request.GET.date }}">
+        <button type="submit" class="btn btn-primary">Search</button>
+        <a href="{% url 'view_boat_schedules' %}" class="btn btn-secondary">Clear Filters</a>
+    </form>
+
+    <div class="schedules-container">
+        {% for trip in trips %}
+        <div class="schedule-card">
+            <h3>{{ trip.boat.boat_name }}</h3>
+            <div class="trip-details">
+                <div class="route-main">
+                    <div class="time-point">
+                        <strong>{{ trip.starting_time }}</strong>
+                        <p>{{ trip.starting_point }}</p>
+                    </div>
+                    <div class="route-line">
+                        {% for stop in trip.stop_set.all %}
+                            <div class="stop-point">
+                                <span class="time">{{ stop.arriving_time }}</span>
+                                <span class="stop">{{ stop.stop_name }}</span>
+                            </div>
+                        {% endfor %}
+                    </div>
+                    <div class="time-point">
+                        <strong>{{ trip.ending_time }}</strong>
+                        <p>{{ trip.ending_point }}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="boat-info">
+                <p>Capacity: {{ trip.boat.boat_capacity }} seats</p>
+                <button onclick="openReservationModal('{{ trip.boat.id }}', '{{ trip.boat.boat_name }}', '{{ trip.boat.boat_capacity }}')" 
+                        class="btn btn-success">Reserve Now</button>
+            </div>
+        </div>
+        {% empty %}
+        <div class="no-results">
+            <p>No boat schedules found for the selected criteria</p>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Reservation Modal -->
+    <!-- Replace your existing reservation modal form with this updated version -->
+<div id="reservationModal" class="modal">
+    <div class="modal-content">
+        <span class="close">&times;</span>
+        <h2 style="text-align: center;">Reserve Boat</h2>
+        <form id="reservationForm" method="post" action="{% url 'process_reservation' %}">
+            {% csrf_token %}
+            <input type="hidden" id="boatId" name="boat_id">
+            <div class="reservation-details">
+                <div class="form-group">
+                    <label><strong>Boat:</strong></label>
+                    <p id="boatName" style="margin: 5px 0;"></p>
+                </div>
+                
+                <div class="form-group">
+                    <label><strong>Available Seats:</strong></label>
+                    <p id="availableSeats" style="margin: 5px 0;"></p>
+                </div>
+                
+                <div class="form-group">
+                    <label for="seatsInput">Number of Seats:</label>
+                    <input type="number" 
+                           id="seatsInput" 
+                           name="no_seats_reserved" 
+                           min="1" 
+                           oninput="calculateAmount()" 
+                           required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="amountDisplay">Amount to Pay:</label>
+                    <input type="text" 
+                           id="amountDisplay" 
+                           name="amount_paid" 
+                           readonly>
+                </div>
+            </div>
+            
+            <div class="payment-section">
+                <h3>Payment Details</h3>
+                <div class="form-group">
+                    <label>Card Number:</label>
+                    <input type="text" 
+                           placeholder="1234 5678 9012 3456" 
+                           required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group" style="flex: 1;">
+                        <label>Expiry:</label>
+                        <input type="text" 
+                               placeholder="MM/YY" 
+                               required>
+                    </div>
+                    <div class="form-group" style="flex: 1;">
+                        <label>CVV:</label>
+                        <input type="text" 
+                               placeholder="123" 
+                               required>
+                    </div>
+                </div>
+            </div>
+            
+            <button type="submit" 
+                    class="btn btn-primary" 
+                    style="width: 100%; margin-top: 20px;">
+                Confirm Payment
+            </button>
+        </form>
+    </div>
+</div>
+</center>
+
+<style>
+    /* Base styles for layout and containers */
+    .current-time {
+        background: #f8f9fa;
+        padding: 10px;
+        margin-bottom: 20px;
+        border-radius: 5px;
+        font-weight: bold;
+        color: #333;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+    
+    .search-form {
+        margin-bottom: 20px;
+        padding: 15px;
+        background: #f5f5f5;
+        border-radius: 5px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+    
+    .search-form input {
+        margin-right: 10px;
+        padding: 8px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+    }
+    
+    .schedule-card {
+        border: 1px solid #ddd;
+        margin: 15px 0;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        width: 80%;
+        background: white;
+        transition: transform 0.2s ease;
+    }
+    
+    .schedule-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+    }
+    
+    /* Route and timeline styling */
+    .route-main {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin: 20px 0;
+        padding: 10px 0;
+    }
+    
+    .route-line {
+        flex-grow: 1;
+        margin: 0 20px;
+        position: relative;
+        border-top: 2px dashed #007bff;
+    }
+    
+    .time-point {
+        text-align: center;
+        min-width: 120px;
+        padding: 10px;
+        background: #f8f9fa;
+        border-radius: 5px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+    
+    .time-point strong {
+        color: #007bff;
+        display: block;
+        margin-bottom: 5px;
+    }
+    
+    .stop-point {
+        position: relative;
+        text-align: center;
+        margin: 15px 0;
+    }
+    
+    .stop-point::before {
+        content: '•';
+        color: #007bff;
+        position: absolute;
+        top: -15px;
+        left: 50%;
+        font-size: 20px;
+        transform: translateX(-50%);
+    }
+    
+    .stop-point .time {
+        color: #007bff;
+        font-weight: bold;
+        display: block;
+        margin-bottom: 5px;
+    }
+    
+    /* Modal Styles */
+    .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0,0,0,0.5);
+        z-index: 1000;
+        overflow-y: auto;
+    }
+    
+    .modal-content {
+        background-color: white;
+        margin: 5% auto;
+        padding: 25px;
+        border-radius: 12px;
+        width: 90%;
+        max-width: 500px;
+        position: relative;
+        max-height: 90vh;
+        overflow-y: auto;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+    
+    /* Form Styling */
+    .form-group {
+        margin-bottom: 20px;
+    }
+    
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 500;
+        color: #333;
+    }
+    
+    .form-group input {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        font-size: 14px;
+        transition: border-color 0.2s ease;
+    }
+    
+    .form-group input:focus {
+        border-color: #007bff;
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(0,123,255,0.1);
+    }
+    
+    .form-group input[readonly] {
+        background-color: #f8f9fa;
+        cursor: not-allowed;
+        border: 1px solid #e9ecef;
+    }
+    
+    #amountDisplay {
+        background-color: #f8f9fa;
+        font-weight: bold;
+        color: #28a745;
+        font-size: 16px;
+    }
+    
+    .form-row {
+        display: flex;
+        gap: 15px;
+        margin-bottom: 15px;
+    }
+    
+    .payment-section {
+        margin-top: 25px;
+        padding-top: 20px;
+        border-top: 1px solid #eee;
+    }
+    
+    /* Button Styling */
+    .btn {
+        padding: 10px 20px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        font-weight: 500;
+        transition: all 0.2s ease;
+    }
+    
+    .btn-primary {
+        background-color: #007bff;
+        color: white;
+    }
+    
+    .btn-primary:hover {
+        background-color: #0056b3;
+    }
+    
+    .btn-secondary {
+        background-color: #6c757d;
+        color: white;
+    }
+    
+    .btn-success {
+        background-color: #28a745;
+        color: white;
+    }
+    
+    .btn-success:hover {
+        background-color: #218838;
+    }
+    
+    /* Close button styling */
+    .close {
+        position: absolute;
+        right: 20px;
+        top: 15px;
+        font-size: 28px;
+        font-weight: bold;
+        color: #666;
+        cursor: pointer;
+        transition: color 0.2s ease;
+    }
+    
+    .close:hover {
+        color: #333;
+    }
+    
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+        .schedule-card {
+            width: 95%;
+            margin: 10px 0;
+        }
+    
+        .route-main {
+            flex-direction: column;
+        }
+    
+        .route-line {
+            margin: 15px 0;
+            width: 2px;
+            height: 100px;
+            border-top: none;
+            border-left: 2px dashed #007bff;
+        }
+    
+        .form-row {
+            flex-direction: column;
+            gap: 10px;
+        }
+    
+        .modal-content {
+            margin: 10px;
+            width: calc(100% - 20px);
+        }
+    }
+    </style>
+
+<script>
+function openReservationModal(boatId, boatName, capacity) {
+    document.getElementById('reservationModal').style.display = 'block';
+    document.getElementById('boatId').value = boatId;
+    document.getElementById('boatName').textContent = boatName;
+    document.getElementById('availableSeats').textContent = capacity;
+    document.getElementById('seatsInput').max = capacity;
+}
+
+/* Replace your existing calculateAmount function with this one */
+function calculateAmount() {
+    const seatsInput = document.getElementById('seatsInput');
+    const amountDisplay = document.getElementById('amountDisplay');
+    const maxCapacity = parseInt(document.getElementById('availableSeats').textContent);
+    
+    let seats = parseInt(seatsInput.value) || 0;
+    
+    if (seats > maxCapacity) {
+        alert('Not enough seats available!');
+        seats = maxCapacity;
+        seatsInput.value = maxCapacity;
+    }
+    
+    if (seats < 0) {
+        seats = 0;
+        seatsInput.value = 0;
+    }
+    
+    const amount = seats * 50;  // ₹50 per seat
+    amountDisplay.value = '₹' + amount;
+}
+
+// Close modal when clicking on X or outside
+document.querySelector('.close').onclick = function() {
+    document.getElementById('reservationModal').style.display = 'none';
+}
+
+window.onclick = function(event) {
+    if (event.target == document.getElementById('reservationModal')) {
+        document.getElementById('reservationModal').style.display = 'none';
+    }
+}
+</script>
+
+<br><br><br>
+
+{% include 'public/footer.html' %}

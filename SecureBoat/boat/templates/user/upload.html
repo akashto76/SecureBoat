@@ -1,0 +1,296 @@
+{% include 'user/user_header.html' %}
+<br><br><br><br>
+
+<div class="container">
+    <div class="col-lg-12">
+        <div class="row">
+
+
+    <style>
+       
+        h1, h2, h3 {
+            color: #2c3e50;
+        }
+        .result-container {
+            margin-top: 30px;
+            display: none;
+            border: 1px solid #ddd;
+            padding: 20px;
+            border-radius: 8px;
+            background-color: #f9f9f9;
+        }
+        .loading {
+            display: none;
+            margin: 20px 0;
+            color: #3498db;
+            font-weight: bold;
+            text-align: center;
+        }
+        .spinner {
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border-left-color: #3498db;
+            animation: spin 1s linear infinite;
+            margin: 10px auto;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        img {
+            max-width: 100%;
+            max-height: 800px;
+            display: block;
+            margin: 20px auto;
+            border: 1px solid #eee;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .error {
+            color: #e74c3c;
+            font-weight: bold;
+            margin: 15px 0;
+            padding: 10px;
+            background-color: #ffeaea;
+            border-radius: 4px;
+            display: none;
+        }
+        button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.2s;
+        }
+        button:hover {
+            background-color: #2980b9;
+        }
+        .file-input {
+            margin-bottom: 20px;
+        }
+        .detection-info {
+            margin-top: 20px;
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 6px;
+            border-left: 4px solid #3498db;
+        }
+        .method-details {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        .method-box {
+            padding: 8px 15px;
+            border-radius: 4px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+        }
+        .color-box {
+            width: 15px;
+            height: 15px;
+            display: inline-block;
+            margin-right: 8px;
+            border-radius: 3px;
+        }
+        .accuracy-tips {
+            margin-top: 25px;
+            padding: 15px;
+            background-color: #e8f4fc;
+            border-radius: 6px;
+        }
+        .upload-section {
+            background-color: #f0f9ff;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid #d1e7ff;
+        }
+        .hidden {
+            display: none;
+        }
+        .manual-count {
+            margin-top: 15px;
+            padding: 10px;
+            border: 1px dashed #3498db;
+            border-radius: 4px;
+        }
+    </style>
+<center>
+    <h1> Camera System</h1>
+</center>
+    
+    <div class="upload-section">
+        <h2>Upload Your Image</h2>
+        <p>Upload an image to detect faces using multiple methods for improved accuracy.</p>
+        
+        <form id="uploadForm" method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="file-input">
+                <input type="file" name="image" accept="image/*" required>
+            </div>
+            <button type="submit">Upload and Detect Faces</button>
+        </form>
+    </div>
+
+    <div class="loading">
+        <p>Processing image and detecting faces...</p>
+        <div class="spinner"></div>
+    </div>
+
+    <div class="error" id="errorMessage"></div>
+
+    <div class="result-container">
+        <h2>Detection Results</h2>
+        <p>Total unique faces detected: <strong><span id="faceCount"></span></strong></p>
+        
+        <div id="methodCounts" class="method-details"></div>
+        
+        <div class="detection-info">
+            <h3>Detection Method Legend</h3>
+            <div class="method-box">
+                <span class="color-box" style="background-color: rgb(255, 0, 0);"></span>
+                Dlib HOG (Blue) - Good for frontal faces
+            </div>
+            <div class="method-box">
+                <span class="color-box" style="background-color: rgb(0, 0, 255);"></span>
+                Dlib CNN (Red) - More accurate but slower
+            </div>
+            <div class="method-box">
+                <span class="color-box" style="background-color: rgb(0, 255, 0);"></span>
+                Haar Cascade (Green) - Fast but less accurate
+            </div>
+            <div class="method-box">
+                <span class="color-box" style="background-color: rgb(255, 255, 0);"></span>
+                Profile Detector (Yellow) - Good for side faces
+            </div>
+        </div>
+        
+        <img id="processedImage" src="" alt="Processed Image">
+        
+        <div class="manual-count hidden" id="manualCountSection">
+            <h3>Missing Faces?</h3>
+            <p>If the system missed some faces, you can indicate the actual count:</p>
+            <label for="actualFaceCount">Actual number of faces: </label>
+            <input type="number" id="actualFaceCount" min="1" max="100">
+            <button id="submitActualCount">Submit</button>
+            <p id="accuracyFeedback"></p>
+        </div>
+        
+        <div class="accuracy-tips">
+            <h3>Tips for Better Face Detection</h3>
+            <ul>
+                <li>Ensure good lighting in the image</li>
+                <li>Try to have faces looking toward the camera</li>
+                <li>Higher resolution images work better for detecting small faces</li>
+                <li>Avoid extreme angles and heavy occlusion</li>
+                <li>For profile faces, the system uses special detection methods</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('uploadForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            const loading = document.querySelector('.loading');
+            const resultContainer = document.querySelector('.result-container');
+            const errorMessage = document.getElementById('errorMessage');
+            
+            // Reset previous results
+            errorMessage.style.display = 'none';
+            resultContainer.style.display = 'none';
+            
+            // Show loading message
+            loading.style.display = 'block';
+            
+            fetch('', {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+                credentials: 'same-origin'
+            })
+            .then(response => response.json())
+            .then(data => {
+                // Hide loading message
+                loading.style.display = 'none';
+                
+                if (data.success) {
+                    // Update results
+                    document.getElementById('faceCount').textContent = data.face_count;
+                    document.getElementById('processedImage').src = 'data:image/jpeg;base64,' + data.image;
+                    
+                    // Show method counts
+                    const methodsDiv = document.getElementById('methodCounts');
+                    methodsDiv.innerHTML = '<h3>Detection Methods Used:</h3>';
+                    
+                    const methodColors = {
+                        'dlib_hog': 'rgb(255, 0, 0)',  // Blue
+                        'dlib_cnn': 'rgb(0, 0, 255)',  // Red
+                        'haar': 'rgb(0, 255, 0)',      // Green
+                        'profile': 'rgb(255, 255, 0)'  // Yellow
+                    };
+                    
+                    for (const [method, count] of Object.entries(data.methods_count)) {
+                        if (count > 0) {
+                            const box = document.createElement('div');
+                            box.className = 'method-box';
+                            box.innerHTML = `
+                                <span class="color-box" style="background-color: ${methodColors[method]};"></span>
+                                ${method}: ${count} faces
+                            `;
+                            methodsDiv.appendChild(box);
+                        }
+                    }
+                    
+                    // Show manual count section if needed
+                    document.getElementById('manualCountSection').classList.remove('hidden');
+                    
+                    // Show results
+                    resultContainer.style.display = 'block';
+                } else {
+                    // Show error
+                    errorMessage.textContent = data.error || 'An unknown error occurred';
+                    errorMessage.style.display = 'block';
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                loading.style.display = 'none';
+                errorMessage.textContent = 'An error occurred while processing your request. Please try again.';
+                errorMessage.style.display = 'block';
+            });
+        });
+        
+        // Handle manual face count submission
+        document.getElementById('submitActualCount').addEventListener('click', function() {
+            const detectedCount = parseInt(document.getElementById('faceCount').textContent);
+            const actualCount = parseInt(document.getElementById('actualFaceCount').value);
+            
+            if (!isNaN(actualCount) && actualCount > 0) {
+                const feedback = document.getElementById('accuracyFeedback');
+                const accuracy = ((detectedCount / actualCount) * 100).toFixed(1);
+                
+                feedback.textContent = `Detection accuracy: ${accuracy}% (${detectedCount}/${actualCount})`;
+                
+                if (accuracy < 70) {
+                    feedback.innerHTML += '<br>Tip: Try adjusting image lighting or angle for better results.';
+                }
+            }
+        });
+    </script>
+<br><br><br><br>
+
+</div>
+</div>
+</div>
+    {% include 'public/footer.html' %}

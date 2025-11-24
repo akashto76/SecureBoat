@@ -1,0 +1,41 @@
+{% include 'owner/owner_header.html' %}
+
+<br><br>
+
+<div class="container mt-5 mb-5">
+    <h2 class="text-center mb-4">Assign Driver to Boat</h2>
+    
+    <div class="card shadow-lg">
+        <div class="card-body">
+            <form action="" method="post" class="register">
+                {% csrf_token %}
+                
+                <div class="mb-3">
+                    <label for="boat" class="form-label">Select Boat</label>
+                    <select name="boat" class="form-select" required>
+                        <option value="">Select Boat</option>
+                        {% for boat in boats %}
+                        <option value="{{ boat.id }}">{{ boat.boat_name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label for="driver" class="form-label">Select Driver</label>
+                    <select name="driver" class="form-select" required>
+                        <option value="">Select Driver</option>
+                        {% for driver in drivers %}
+                        <option value="{{ driver.id }}">{{ driver.first_name }} {{ driver.last_name }} ({{ driver.phone }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="text-center">
+                    <input type="submit" value="Assign Driver" name="submit" class="btn btn-primary px-4">
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% include 'public/footer.html' %}

@@ -1,0 +1,94 @@
+{% include 'driver/driver_header.html' %}
+
+<br><br><br>
+
+<div class="container mt-5">
+    <div class="row">
+        <!-- Driver Profile -->
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0">
+                <div class="card-body text-center">
+                    <img src="/static/media{{ driver.photo }}" alt="Profile Photo" class="rounded-circle img-thumbnail mb-3" style="width: 150px; height: 150px; object-fit: cover;">
+                    <h3 class="mb-1">{{ driver.first_name }} {{ driver.last_name }}</h3>
+                    <p class="text-muted mb-2">Driver</p>
+                    <p><span class="fw-semibold">License Number:</span> {{ driver.license_number }}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Personal Info and Assigned Boats -->
+        <div class="col-md-8">
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-body">
+                    <h4 class="card-title border-bottom pb-2 mb-3">Personal Information</h4>
+                    <table class="table table-striped">
+                        <tr>
+                            <th>Email:</th>
+                            <td>{{ driver.email }}</td>
+                        </tr>
+                        <tr>
+                            <th>Phone:</th>
+                            <td>{{ driver.phone }}</td>
+                        </tr>
+                        <tr>
+                            <th>Date of Birth:</th>
+                            <td>{{ driver.dob }}</td>
+                        </tr>
+                        <tr>
+                            <th>Gender:</th>
+                            <td>{{ driver.gender }}</td>
+                        </tr>
+                        <tr>
+                            <th>Address:</th>
+                            <td>
+                                {{ driver.place }}<br>
+                                {{ driver.post }}<br>
+                                {{ driver.district }}, {{ driver.state }}<br>
+                                <strong>PIN:</strong> {{ driver.pin }}
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Assigned Boats Section -->
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <h4 class="card-title border-bottom pb-2 mb-3">My Assigned Boats</h4>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Boat Name</th>
+                                    <th>License Number</th>
+                                    <th>Owner Contact</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for assignment in assigned_boats %}
+                                <tr>
+                                    <td>{{ assignment.boat.boat_name }}</td>
+                                    <td>{{ assignment.boat.license_number }}</td>
+                                    <td>
+                                        {{ assignment.boat.owner.first_name }} {{ assignment.boat.owner.last_name }}<br>
+                                        <small class="text-muted">Phone:</small> {{ assignment.boat.owner.phone }}
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="3" class="text-center text-muted">No boats assigned yet.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<br><br><br>
+
+{% include 'public/footer.html' %}

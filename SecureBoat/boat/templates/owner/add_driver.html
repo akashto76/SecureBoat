@@ -1,0 +1,133 @@
+<!-- 
+<center>
+<h1 class="opacity">Add New Driver</h1>
+        <form action="" method="post" class="register" enctype="multipart/form-data" >
+            {% csrf_token %}
+            <input type="text" name="f_name" placeholder="First name" required /> <br><br>
+            <input type="text" name="l_name" placeholder="Last name" required /> <br><br>
+            <input type="email" name="email" placeholder="email" required /> <br><br>
+            <input type="number" name="phone" placeholder="phone" required /> <br><br>
+            <input type="date" name="dob" required /> <br><br>
+            <input type="file" name="photo" required /> <br><br>
+            <input type="text" name="place" placeholder="Place" required /> <br><br>
+            <input type="number" name="pin" placeholder="Pin" required /> <br><br>
+            <input type="text" name="post" placeholder="Post" required /> <br><br>
+            <input type="text" name="district" placeholder="district" required /> <br><br>
+            <input type="text" name="state" placeholder="state" required /> <br><br>
+            <td>
+                <input type="radio" name="gender" value="Male" required> Male</label>
+                <input type="radio" name="gender" value="Female" required> Female</label>
+                <input type="radio" name="gender" value="Other" required> Other</label>
+            </td><br><br>
+            <input type="text" name="license_number" placeholder="License Number" required /> <br><br>
+            <input type="file" name="license_proof" required /> <br><br>
+            <input type="text" name="username" placeholder="USERNAME" required /> <br><br>
+            <input type="password" name="password" placeholder="PASSWORD" required /> <br><br>
+            <input type="submit" value="Add Driver" name="submit" class="opacity">
+        </form>
+</center> -->
+
+
+{% include 'owner/owner_header.html' %}
+<br>
+<div class="container mt-5 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <h2 class="text-center mb-4">Add New Driver</h2>
+            <div class="card shadow-lg">
+                <div class="card-body">
+                    <form action="" method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="f_name" class="form-label">First Name</label>
+                                    <input type="text" name="f_name" class="form-control" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="email" class="form-label">Email</label>
+                                    <input type="email" name="email" class="form-control" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="phone" class="form-label">Phone</label>
+                                    <input type="number" name="phone" class="form-control" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="place" class="form-label">Place</label>
+                                    <input type="text" name="place" class="form-control" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="pin" class="form-label">Pin</label>
+                                    <input type="number" name="pin" class="form-control" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="district" class="form-label">District</label>
+                                    <input type="text" name="district" class="form-control" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="gender" class="form-label">Gender</label>
+                                    <div class="form-check form-check-inline">
+                                        <input class="form-check-input" type="radio" name="gender" value="Male" required>
+                                        <label class="form-check-label">Male</label>
+                                    </div>
+                                    <div class="form-check form-check-inline">
+                                        <input class="form-check-input" type="radio" name="gender" value="Female" required>
+                                        <label class="form-check-label">Female</label>
+                                    </div>
+                                    <div class="form-check form-check-inline">
+                                        <input class="form-check-input" type="radio" name="gender" value="Other" required>
+                                        <label class="form-check-label">Other</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="l_name" class="form-label">Last Name</label>
+                                    <input type="text" name="l_name" class="form-control" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="dob" class="form-label">Date of Birth</label>
+                                    <input type="date" name="dob" class="form-control" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="photo" class="form-label">Photo</label>
+                                    <input type="file" name="photo" class="form-control" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="post" class="form-label">Post</label>
+                                    <input type="text" name="post" class="form-control" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="state" class="form-label">State</label>
+                                    <input type="text" name="state" class="form-control" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="license_number" class="form-label">License Number</label>
+                                    <input type="text" name="license_number" class="form-control" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="license_proof" class="form-label">License Proof</label>
+                                    <input type="file" name="license_proof" class="form-control" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="username" class="form-label">Username</label>
+                                    <input type="text" name="username" class="form-control" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="password" class="form-label">Password</label>
+                                    <input type="password" name="password" class="form-control" required>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-center">
+                            <input type="submit" value="Add Driver" name="submit" class="btn btn-primary px-4">
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% include 'public/footer.html' %}
+

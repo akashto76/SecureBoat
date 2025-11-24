@@ -1,0 +1,694 @@
+{% include 'admin/admin_header.html' %}
+
+<br><br><br><br>
+
+<div class="container">
+    <!-- Admin Info Bar -->
+    <div class="boats-container">
+        <h2>Boat Tracking Management</h2>
+        
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert {% if message.tags == 'success' %}alert-success{% else %}alert-danger{% endif %}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+        
+        {% if boats %}
+            <div class="table-responsive">
+                <table class="boats-table">
+                    <thead>
+                        <tr>
+                            <th>Boat Details</th>
+                            <th>Owner Details</th>
+                            <th>Current Location</th>
+                            <th>Trip Information</th>
+                            <th>Insurance Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for boat in boats %}
+                            <tr>
+                                <td>
+                                    <div class="boat-name">{{ boat.boat_name }}</div>
+                                    <div class="boat-detail">License: {{ boat.license_number }}</div>
+                                    <div class="boat-detail">Capacity: {{ boat.boat_capacity }} persons</div>
+                                    <div class="boat-detail">Created: {{ boat.created|date:"Y-m-d H:i" }}</div>
+                                </td>
+                                <td>
+                                    <div class="owner-name">{{ boat.owner.first_name }} {{ boat.owner.last_name }}</div>
+                                    <div class="owner-detail">Email: {{ boat.owner.email }}</div>
+                                    <div class="owner-detail">Phone: {{ boat.owner.phone }}</div>
+                                </td>
+                                <td>
+                                    {% with latest_location=boat.location_set.last %}
+                                        {% if latest_location %}
+                                            <div class="location-info active">
+                                                <div class="location-detail">
+                                                    <span class="label">Address:</span>
+                                                    <span class="value">{{ latest_location.location_address }}</span>
+                                                </div>
+                                                <div class="location-detail">
+                                                    <span class="label">Last Updated:</span>
+                                                    <span class="value">{{ latest_location.time }}</span>
+                                                </div>
+                                                <div class="location-detail">
+                                                    <span class="label">Driver:</span>
+                                                    <span class="value">{{ latest_location.driver.first_name }} {{ latest_location.driver.last_name }}</span>
+                                                </div>
+                                                <button class="track-btn" onclick="showOnMap({{ latest_location.latitude }}, {{ latest_location.longitude }}, '{{ boat.boat_name }}')">
+                                                    Track on Map
+                                                </button>
+                                            </div>
+                                        {% else %}
+                                            <div class="location-info inactive">
+                                                No location data available
+                                            </div>
+                                        {% endif %}
+                                    {% endwith %}
+                                </td>
+                                <td>
+                                    {% with trips=boat.trip_set.all %}
+                                        {% if trips %}
+                                            <div class="trips-container">
+                                                <div class="trips-header">
+                                                    <span>{{ trips|length }} Trip(s)</span>
+                                                    <button class="expand-btn" onclick="toggleTrips(this, 'trips-{{ boat.id }}')">+</button>
+                                                </div>
+                                                <div class="trips-content" id="trips-{{ boat.id }}" style="display: none;">
+                                                    {% for trip in trips %}
+                                                        <div class="trip-item">
+                                                            <div class="trip-header">
+                                                                <span class="trip-route">{{ trip.starting_point }} → {{ trip.ending_point }}</span>
+                                                                <span class="trip-time">{{ trip.starting_time }} - {{ trip.ending_time }}</span>
+                                                            </div>
+                                                            {% with stops=trip.stop_set.all %}
+                                                                {% if stops %}
+                                                                    <div class="stops-container">
+                                                                        <div class="stops-header">
+                                                                            <span>{{ stops|length }} Stop(s)</span>
+                                                                            <button class="expand-btn small" onclick="toggleStops(this, 'stops-{{ trip.id }}')">+</button>
+                                                                        </div>
+                                                                        <div class="stops-content" id="stops-{{ trip.id }}" style="display: none;">
+                                                                            {% for stop in stops %}
+                                                                                <div class="stop-item">
+                                                                                    <span class="stop-name">{{ stop.stop_name }}</span>
+                                                                                    <span class="stop-time">{{ stop.arriving_time }}</span>
+                                                                                </div>
+                                                                            {% endfor %}
+                                                                        </div>
+                                                                    </div>
+                                                                {% else %}
+                                                                    <div class="no-stops">No stops for this trip</div>
+                                                                {% endif %}
+                                                            {% endwith %}
+                                                        </div>
+                                                    {% endfor %}
+                                                </div>
+                                            </div>
+                                        {% else %}
+                                            <div class="no-trips">No trips scheduled</div>
+                                        {% endif %}
+                                    {% endwith %}
+                                </td>
+                                <td>
+                                    {% with latest_insurance=boat.insurance_set.last %}
+                                        {% if latest_insurance %}
+                                            <div class="insurance-info">
+                                                <div class="insurance-detail">Policy #: {{ latest_insurance.insurance_number }}</div>
+                                                <div class="insurance-detail">Valid Until: {{ latest_insurance.valid_to }}</div>
+                                                {% if latest_insurance.file %}
+                                                    <a href="/static/media{{ latest_insurance.file }}" class="doc-link" target="_blank">
+                                                        View Document
+                                                    </a>
+                                                {% endif %}
+                                            </div>
+                                        {% else %}
+                                            <div class="no-insurance">No insurance records found</div>
+                                        {% endif %}
+                                    {% endwith %}
+                                </td>
+                                <td>
+                                    <div class="action-buttons">
+                                        <!-- <a href="#" class="view-btn" onclick="viewBoatDetails({{ boat.id }})">View Details</a> -->
+                                        <!-- <a href="#" class="history-btn" onclick="viewLocationHistory({{ boat.id }})">Location History</a> -->
+                                        <!-- <a href="#" class="trip-btn" onclick="viewTripDetails({{ boat.id }})">Trip Details</a> -->
+                                        <a href="#" class="delete-btn" onclick="confirmDelete({{ boat.id }}, '{{ boat.boat_name }}')">Delete Boat</a>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="no-boats">
+                <p>No boats registered in the system.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<div id="tripModal" class="modal">
+    <div class="modal-content trip-modal">
+        <div class="modal-header">
+            <h3>Trip Details</h3>
+            <span class="close" onclick="closeTripModal()">&times;</span>
+        </div>
+        <div id="tripDetails" class="trip-details-container">
+            <!-- Trip details will be loaded here -->
+        </div>
+    </div>
+</div>
+
+<!-- Map Modal -->
+<div id="mapModal" class="modal">
+    <div class="modal-content map-modal">
+        <div class="modal-header">
+            <h3>Boat Location</h3>
+            <span class="close" onclick="closeMapModal()">&times;</span>
+        </div>
+        <div id="map"></div>
+    </div>
+</div>
+
+<style>
+
+    .delete-btn {
+        background: #dc3545;
+        color: white;
+        padding: 8px 15px;
+        border-radius: 4px;
+        text-decoration: none;
+        font-size: 14px;
+        text-align: center;
+    }
+
+    .trips-container {
+        background: #f8f9fa;
+        border-radius: 6px;
+        padding: 10px;
+    }
+    
+    .trips-header, .stops-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 8px;
+        font-weight: 600;
+    }
+    
+    .expand-btn {
+        background: #2196f3;
+        color: white;
+        border: none;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        font-size: 18px;
+        line-height: 1;
+    }
+    
+    .expand-btn.small {
+        width: 20px;
+        height: 20px;
+        font-size: 16px;
+    }
+    
+    .trip-item {
+        background: white;
+        border-radius: 4px;
+        padding: 8px;
+        margin-bottom: 8px;
+        border: 1px solid #e9ecef;
+    }
+    
+    .trip-header {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 6px;
+    }
+    
+    .trip-route {
+        font-weight: 500;
+        color: #333;
+    }
+    
+    .trip-time {
+        color: #666;
+        font-size: 13px;
+    }
+    
+    .stops-container {
+        background: #f1f3f5;
+        border-radius: 4px;
+        padding: 8px;
+        margin-top: 6px;
+    }
+    
+    .stop-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 6px;
+        border-bottom: 1px solid #e9ecef;
+    }
+    
+    .stop-item:last-child {
+        border-bottom: none;
+    }
+    
+    .stop-name {
+        font-weight: 500;
+    }
+    
+    .stop-time {
+        color: #666;
+        font-size: 13px;
+    }
+    
+    .no-trips, .no-stops {
+        color: #6c757d;
+        font-style: italic;
+        text-align: center;
+        padding: 8px;
+    }
+    
+    .trip-btn {
+        background: #28a745;
+        color: white;
+        padding: 8px 15px;
+        border-radius: 4px;
+        text-decoration: none;
+        font-size: 14px;
+        text-align: center;
+    }
+    
+    /* Additional responsive styles */
+    @media (max-width: 992px) {
+        .trip-header {
+            flex-direction: column;
+        }
+        
+        .trip-time {
+            margin-top: 4px;
+        }
+    }
+.container {
+    max-width: 1200px;
+    margin: 40px auto;
+    padding: 0 20px;
+}
+
+/* Admin Info Bar */
+.admin-info {
+    background: #fff;
+    padding: 15px 20px;
+    margin-bottom: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.time-info,
+.user-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.label {
+    color: #666;
+    font-weight: 500;
+}
+
+.value {
+    color: #333;
+    font-weight: 600;
+}
+
+/* Table Styles */
+.table-responsive {
+    overflow-x: auto;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.boats-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.boats-table th,
+.boats-table td {
+    padding: 15px;
+    text-align: left;
+    border-bottom: 1px solid #eee;
+}
+
+.boats-table th {
+    background: #f8f9fa;
+    font-weight: 600;
+    color: #333;
+}
+
+/* Boat Information */
+.boat-name {
+    font-size: 16px;
+    font-weight: 600;
+    color: #2196f3;
+    margin-bottom: 8px;
+}
+
+.boat-detail,
+.owner-detail {
+    font-size: 14px;
+    color: #666;
+    margin-bottom: 4px;
+}
+
+/* Location Information */
+.location-info {
+    padding: 10px;
+    border-radius: 6px;
+}
+
+.location-info.active {
+    background: #f8f9fa;
+}
+
+.location-info.inactive {
+    background: #fff3cd;
+    color: #856404;
+    text-align: center;
+    padding: 15px;
+}
+
+.location-detail {
+    margin-bottom: 5px;
+    font-size: 14px;
+}
+
+.track-btn {
+    margin-top: 10px;
+    background: #2196f3;
+    color: white;
+    border: none;
+    padding: 8px 15px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+/* Insurance Information */
+.insurance-info {
+    background: #f8f9fa;
+    padding: 10px;
+    border-radius: 6px;
+}
+
+.insurance-detail {
+    font-size: 14px;
+    color: #666;
+    margin-bottom: 4px;
+}
+
+.no-insurance {
+    color: #dc3545;
+    font-style: italic;
+    text-align: center;
+    padding: 10px;
+}
+
+/* Action Buttons */
+.action-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.view-btn,
+.history-btn {
+    padding: 8px 15px;
+    border-radius: 4px;
+    text-decoration: none;
+    font-size: 14px;
+    text-align: center;
+}
+
+.view-btn {
+    background: #2196f3;
+    color: white;
+}
+
+.history-btn {
+    background: #6c757d;
+    color: white;
+}
+
+/* Document Links */
+.doc-link {
+    display: inline-block;
+    color: #2196f3;
+    text-decoration: none;
+    font-size: 14px;
+    margin-top: 5px;
+}
+
+.doc-link:hover {
+    text-decoration: underline;
+}
+
+/* Map Modal */
+.modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.5);
+    z-index: 1000;
+}
+
+.map-modal {
+    width: 90%;
+    max-width: 800px;
+    height: 80%;
+    margin: 5% auto;
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px;
+    background: #f8f9fa;
+    border-bottom: 1px solid #dee2e6;
+}
+
+.modal-header h3 {
+    margin: 0;
+    color: #333;
+}
+
+.close {
+    font-size: 24px;
+    color: #666;
+    cursor: pointer;
+}
+
+#map {
+    width: 100%;
+    height: calc(100% - 60px);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .container {
+        padding: 10px;
+    }
+    
+    .admin-info {
+        flex-direction: column;
+        gap: 10px;
+        text-align: center;
+    }
+    
+    .boats-table th,
+    .boats-table td {
+        padding: 10px;
+    }
+    
+    .action-buttons {
+        flex-direction: row;
+    }
+}
+
+.trip-modal {
+    width: 90%;
+    max-width: 800px;
+    max-height: 80%;
+    margin: 5% auto;
+    overflow-y: auto;
+}
+
+.trip-details-container {
+    padding: 20px;
+}
+
+.loading, .error {
+    padding: 20px;
+    text-align: center;
+}
+
+.error {
+    color: #dc3545;
+}
+</style>
+
+<script async defer
+
+        src="https://maps.googleapis.com/maps/api/js?key=AIzaSyBHJxzPHD_egYnhxntqcvfem35YRjruzAg&callback=initMap">
+</script><script>
+let map;
+let currentMarker;
+
+function confirmDelete(boatId, boatName) {
+    if (confirm(`Are you sure you want to delete "${boatName}" and all its records? This action cannot be undone.`)) {
+        // Redirect to the delete URL
+        window.location.href = `admin_remove_boat/${boatId}/`;
+    }
+}
+
+function showOnMap(lat, lng, boatName) {
+    const mapModal = document.getElementById('mapModal');
+    mapModal.style.display = 'block';
+    
+    if (!map) {
+        map = new google.maps.Map(document.getElementById('map'), {
+            zoom: 15,
+            center: { lat: parseFloat(lat), lng: parseFloat(lng) }
+        });
+    } else {
+        map.setCenter({ lat: parseFloat(lat), lng: parseFloat(lng) });
+    }
+    
+    if (currentMarker) {
+        currentMarker.setMap(null);
+    }
+    
+    currentMarker = new google.maps.Marker({
+        position: { lat: parseFloat(lat), lng: parseFloat(lng) },
+        map: map,
+        title: boatName
+    });
+}
+
+function closeMapModal() {
+    document.getElementById('mapModal').style.display = 'none';
+}
+
+function viewBoatDetails(boatId) {
+    // Implement boat details view
+    alert('View boat details functionality to be implemented');
+}
+
+function viewLocationHistory(boatId) {
+    // Implement location history view
+    alert('View location history functionality to be implemented');
+}
+
+// Close modal when clicking outside
+window.onclick = function(event) {
+    const mapModal = document.getElementById('mapModal');
+    if (event.target == mapModal) {
+        closeMapModal();
+    }
+}
+
+function toggleTrips(button, containerID) {
+    const container = document.getElementById(containerID);
+    if (container.style.display === 'none') {
+        container.style.display = 'block';
+        button.innerText = '-';
+    } else {
+        container.style.display = 'none';
+        button.innerText = '+';
+    }
+}
+function closeTripModal() {
+    document.getElementById('tripModal').style.display = 'none';
+}
+
+function viewTripDetails(boatId) {
+    // Show the modal
+    const tripModal = document.getElementById('tripModal');
+    tripModal.style.display = 'block';
+    
+    // You would typically load trip details via AJAX here
+    // For now, we'll just show a placeholder
+    document.getElementById('tripDetails').innerHTML = 
+        `<div class="loading">Loading trip details for boat #${boatId}...</div>`;
+    
+    // In a real implementation, you would fetch data from the server:
+    /*
+    fetch(`/api/boat/${boatId}/trips/`)
+        .then(response => response.json())
+        .then(data => {
+            // Render trip details
+            document.getElementById('tripDetails').innerHTML = renderTripDetails(data);
+        })
+        .catch(error => {
+            document.getElementById('tripDetails').innerHTML = 
+                `<div class="error">Error loading trip details: ${error}</div>`;
+        });
+    */
+}
+
+// Close trip modal when clicking outside
+window.onclick = function(event) {
+    const tripModal = document.getElementById('tripModal');
+    const mapModal = document.getElementById('mapModal');
+    
+    if (event.target == tripModal) {
+        closeTripModal();
+    } else if (event.target == mapModal) {
+        closeMapModal();
+    }
+}
+function toggleStops(button, containerID) {
+    const container = document.getElementById(containerID);
+    if (container.style.display === 'none') {
+        container.style.display = 'block';
+        button.innerText = '-';
+    } else {
+        container.style.display = 'none';
+        button.innerText = '+';
+    }
+}
+
+function viewTripDetails(boatId) {
+    // Implement trip details view
+    alert('View trip details functionality to be implemented');
+}
+
+// Refresh location data periodically
+function refreshLocations() {
+    // Implement location refresh logic
+    console.log('Refreshing locations...');
+}
+
+// Update locations every 30 seconds
+setInterval(refreshLocations, 30000);
+</script>
+
+{% include 'public/footer.html' %}

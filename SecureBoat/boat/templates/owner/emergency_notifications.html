@@ -1,0 +1,47 @@
+{% include 'owner/owner_header.html' %}
+<br><br>
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow-lg">
+                <div class="card-body">
+                    <h3 class="card-title text-center mb-4">Emergency Notifications</h3>
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-striped">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th width="15%">Date & Time</th>
+                                    <th width="20%">Driver Details</th>
+                                    <th>Emergency Message</th>
+                                    <th width="15%">Contact</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for emergency in emergencies %}
+                                <tr>
+                                    <td>{{ emergency.date|date:"Y-m-d H:i:s" }}</td>
+                                    <td>
+                                        <strong>{{ emergency.driver.first_name }} {{ emergency.driver.last_name }}</strong><br>
+                                        License: {{ emergency.driver.license_number }}
+                                    </td>
+                                    <td>{{ emergency.emergency_notification }}</td>
+                                    <td>
+                                        <strong>Phone:</strong> {{ emergency.driver.phone }}<br>
+                                        <strong>Email:</strong> {{ emergency.driver.email }}
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="4" class="text-center">No emergency notifications found.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% include 'public/footer.html' %}

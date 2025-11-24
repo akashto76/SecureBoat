@@ -1,0 +1,99 @@
+{% include 'driver/driver_header.html' %}
+
+<br><br><br>
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h4 class="mb-0">My Current Location</h4>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <!-- Location Information -->
+                    <div class="mb-4">
+                        <h5>Current Location Details:</h5>
+                        {% if location %}
+                            <p><strong>Address:</strong> {{ location.location_address }}</p>
+                            <p><strong>Last Updated:</strong> {{ location.time }}</p>
+                            <p><strong>Coordinates:</strong> {{ location.latitude }}, {{ location.longitude }}</p>
+                        {% else %}
+                            <p>No location data available. Please update your location.</p>
+                        {% endif %}
+                    </div>
+
+                    <!-- Update Location Form -->
+                    <form method="post" id="locationForm">
+                        {% csrf_token %}
+                        <input type="hidden" name="latitude" id="latitude">
+                        <input type="hidden" name="longitude" id="longitude">
+                        <input type="hidden" name="location_address" id="location_address">
+                        
+                        <button type="button" onclick="updateLocation()" class="btn btn-primary">
+                            Update My Location
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function updateLocation() {
+    if ("geolocation" in navigator) {
+        navigator.geolocation.getCurrentPosition(function(position) {
+            const latitude = position.coords.latitude;
+            const longitude = position.coords.longitude;
+            
+            // Update hidden fields
+            document.getElementById('latitude').value = latitude;
+            document.getElementById('longitude').value = longitude;
+            
+            // Get address using reverse geocoding
+            fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`)
+                .then(response => response.json())
+                .then(data => {
+                    const address = data.display_name;
+                    document.getElementById('location_address').value = address;
+                    
+                    // Submit the form with all data
+                    const form = document.getElementById('locationForm');
+                    const updateInput = document.createElement('input');
+                    updateInput.type = 'hidden';
+                    updateInput.name = 'update_location';
+                    updateInput.value = 'true';
+                    form.appendChild(updateInput);
+                    form.submit();
+                })
+                .catch(error => {
+                    alert('Error getting address. Please try again.');
+                    console.error('Error:', error);
+                });
+        }, function(error) {
+            switch(error.code) {
+                case error.PERMISSION_DENIED:
+                    alert("Please allow location access to update your location.");
+                    break;
+                case error.POSITION_UNAVAILABLE:
+                    alert("Location information is unavailable.");
+                    break;
+                case error.TIMEOUT:
+                    alert("Location request timed out.");
+                    break;
+                default:
+                    alert("An unknown error occurred.");
+                    break;
+            }
+        });
+    } else {
+        alert("Geolocation is not supported by this browser.");
+    }
+}
+</script>
+
+<br><br><br>
+
+{% include 'public/footer.html' %}

@@ -1,0 +1,177 @@
+{% include 'user/user_header.html' %}
+
+<br><br><br>
+
+<div class="container">
+    <h2 class="text-center mb-4">My Tickets</h2>
+
+    {% if tickets %}
+        <div class="tickets-grid">
+            {% for ticket in tickets %}
+                <div class="ticket-card {% if ticket.is_expired %}expired{% endif %}">
+                    <div class="ticket-header">
+                        <h3>Ticket #{{ ticket.ticket }}</h3>
+                        {% if ticket.is_expired %}
+                            <span class="status expired">Expired</span>
+                        {% else %}
+                            <span class="status active">Active</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="ticket-info">
+                        {% for reservation in reservations %}
+                            {% if reservation.date.date == ticket.created_at.date %}
+                                <div class="info-row">
+                                    <span class="label">Boat:</span>
+                                    <span class="value">{{ reservation.boat.boat_name }}</span>
+                                </div>
+                                <div class="info-row">
+                                    <span class="label">Seats:</span>
+                                    <span class="value">{{ reservation.no_seats_reserved }}</span>
+                                </div>
+                                <div class="info-row">
+                                    <span class="label">Amount:</span>
+                                    <span class="value">₹{{ reservation.amount_paid }}</span>
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+                        <div class="info-row">
+                            <span class="label">Created:</span>
+                            <span class="value">{{ ticket.created_at|date:"Y-m-d H:i:s" }}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="label">Expires:</span>
+                            <span class="value">{{ ticket.expires_at|date:"Y-m-d H:i:s" }}</span>
+                        </div>
+                    </div>
+
+                    {% if not ticket.is_expired %}
+                        <div class="ticket-actions">
+                            <a href="{% url 'view_ticket' ticket.id %}" class="btn btn-primary">View Ticket</a>
+                        </div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="no-tickets">
+            <p>You haven't booked any tickets yet.</p>
+            <a href="{% url 'view_boat_schedules' %}" class="btn btn-primary">Book a Ticket</a>
+        </div>
+    {% endif %}
+</div>
+
+<style>
+.container {
+    padding: 20px;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.tickets-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px;
+    padding: 20px 0;
+}
+
+.ticket-card {
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    padding: 20px;
+    transition: transform 0.2s;
+}
+
+.ticket-card:hover {
+    transform: translateY(-2px);
+}
+
+.ticket-card.expired {
+    opacity: 0.7;
+    background: #f8f8f8;
+}
+
+.ticket-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #eee;
+}
+
+.ticket-header h3 {
+    margin: 0;
+    color: #333;
+    font-size: 1.2em;
+}
+
+.status {
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 0.8em;
+    font-weight: bold;
+}
+
+.status.active {
+    background: #28a745;
+    color: white;
+}
+
+.status.expired {
+    background: #dc3545;
+    color: white;
+}
+
+.info-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    font-size: 0.9em;
+}
+
+.label {
+    color: #666;
+    font-weight: 500;
+}
+
+.value {
+    color: #333;
+    font-weight: 600;
+}
+
+.ticket-actions {
+    margin-top: 15px;
+    padding-top: 15px;
+    border-top: 1px solid #eee;
+    text-align: center;
+}
+
+.no-tickets {
+    text-align: center;
+    padding: 40px;
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.no-tickets p {
+    color: #666;
+    margin-bottom: 20px;
+}
+
+@media (max-width: 768px) {
+    .tickets-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .container {
+        padding: 10px;
+    }
+}
+</style>
+
+<br><br><br>
+
+{% include 'public/footer.html' %}
